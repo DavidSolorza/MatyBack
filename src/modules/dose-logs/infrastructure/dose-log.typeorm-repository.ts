@@ -40,9 +40,16 @@ export class DoseLogTypeOrmRepository implements IDoseLogRepository {
       }
 
       const currentStock = Number(medication.stockCurrent);
+      const deductionAmount =
+        medication.trackingMode === 'CONTAINER_ONLY'
+          ? 0
+          : medication.trackingMode === 'INSULIN_PEN'
+            ? input.quantityTaken + Number(medication.primingUnits ?? 0)
+            : input.quantityTaken;
+
       let nextStock: number;
       try {
-        nextStock = validateStockDeduction(input.status, currentStock, input.quantityTaken);
+        nextStock = validateStockDeduction(input.status, currentStock, deductionAmount);
       } catch {
         throw new UnprocessableEntityException({
           code: 'INSUFFICIENT_STOCK',
@@ -50,7 +57,7 @@ export class DoseLogTypeOrmRepository implements IDoseLogRepository {
         });
       }
 
-      if (input.status === 'TAKEN') {
+      if (input.status === 'TAKEN' && deductionAmount > 0) {
         medication.stockCurrent = String(nextStock);
         await medRepo.save(medication);
       }

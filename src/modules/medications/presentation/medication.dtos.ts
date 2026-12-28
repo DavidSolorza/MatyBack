@@ -1,12 +1,23 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsIn,
+  IsInt,
+  IsISO8601,
   IsNumber,
   IsOptional,
   IsString,
   MaxLength,
   Min,
 } from 'class-validator';
+import { TrackingMode } from '../domain/medication.entity';
+
+const TRACKING_MODES: TrackingMode[] = [
+  'DISCRETE',
+  'INSULIN_PEN',
+  'DROP_BOTTLE',
+  'CONTAINER_ONLY',
+];
 
 export class CreateMedicationDto {
   @ApiProperty({ example: 'Losartán' })
@@ -14,10 +25,11 @@ export class CreateMedicationDto {
   @MaxLength(150)
   name!: string;
 
-  @ApiProperty({ example: '50 mg' })
+  @ApiPropertyOptional({ example: '50 mg', default: '' })
+  @IsOptional()
   @IsString()
   @MaxLength(100)
-  dosageText!: string;
+  dosageText?: string;
 
   @ApiProperty({ example: 30 })
   @IsNumber()
@@ -33,6 +45,34 @@ export class CreateMedicationDto {
   @IsString()
   @MaxLength(40)
   unitType!: string;
+
+  @ApiPropertyOptional({ enum: TRACKING_MODES, default: 'DISCRETE' })
+  @IsOptional()
+  @IsIn(TRACKING_MODES)
+  trackingMode?: TrackingMode;
+
+  @ApiPropertyOptional({ example: 300, nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  containerCapacity?: number | null;
+
+  @ApiPropertyOptional({ example: 2, default: 0 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  primingUnits?: number;
+
+  @ApiPropertyOptional({ example: 28, nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  inUseMaxDays?: number | null;
+
+  @ApiPropertyOptional({ example: '2026-12-28T12:00:00.000Z', nullable: true })
+  @IsOptional()
+  @IsISO8601()
+  openedAt?: string | null;
 
   @ApiPropertyOptional({ example: 'Tomar después del desayuno' })
   @IsOptional()
@@ -70,6 +110,34 @@ export class UpdateMedicationDto {
   @IsString()
   @MaxLength(40)
   unitType?: string;
+
+  @ApiPropertyOptional({ enum: TRACKING_MODES })
+  @IsOptional()
+  @IsIn(TRACKING_MODES)
+  trackingMode?: TrackingMode;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  containerCapacity?: number | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  primingUnits?: number;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  inUseMaxDays?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsISO8601()
+  openedAt?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()

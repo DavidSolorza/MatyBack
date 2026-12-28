@@ -1,5 +1,11 @@
 export type TrafficLightStatus = 'VERDE' | 'AMARILLO' | 'ROJO';
 
+export type TrackingMode =
+  | 'DISCRETE'
+  | 'INSULIN_PEN'
+  | 'DROP_BOTTLE'
+  | 'CONTAINER_ONLY';
+
 export interface Medication {
   id: string;
   name: string;
@@ -7,6 +13,11 @@ export interface Medication {
   stockCurrent: number;
   stockMinAlert: number;
   unitType: string;
+  trackingMode: TrackingMode;
+  containerCapacity: number | null;
+  primingUnits: number;
+  inUseMaxDays: number | null;
+  openedAt: Date | null;
   isActive: boolean;
   notes: string;
   createdAt: Date;

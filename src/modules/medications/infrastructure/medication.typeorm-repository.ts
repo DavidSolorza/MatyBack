@@ -41,10 +41,18 @@ export class MedicationTypeOrmRepository implements IMedicationRepository {
   async create(input: CreateMedicationInput): Promise<Medication> {
     const entity = this.repo.create({
       name: input.name,
-      dosageText: input.dosageText,
+      dosageText: input.dosageText ?? '',
       stockCurrent: String(input.stockCurrent),
       stockMinAlert: String(input.stockMinAlert),
       unitType: input.unitType,
+      trackingMode: input.trackingMode ?? 'DISCRETE',
+      containerCapacity:
+        input.containerCapacity !== undefined && input.containerCapacity !== null
+          ? String(input.containerCapacity)
+          : null,
+      primingUnits: String(input.primingUnits ?? 0),
+      inUseMaxDays: input.inUseMaxDays ?? null,
+      openedAt: input.openedAt ? new Date(input.openedAt) : null,
       notes: input.notes ?? '',
     });
     return this.toDomain(await this.repo.save(entity));
@@ -59,6 +67,16 @@ export class MedicationTypeOrmRepository implements IMedicationRepository {
     if (input.stockCurrent !== undefined) existing.stockCurrent = String(input.stockCurrent);
     if (input.stockMinAlert !== undefined) existing.stockMinAlert = String(input.stockMinAlert);
     if (input.unitType !== undefined) existing.unitType = input.unitType;
+    if (input.trackingMode !== undefined) existing.trackingMode = input.trackingMode;
+    if (input.containerCapacity !== undefined) {
+      existing.containerCapacity =
+        input.containerCapacity !== null ? String(input.containerCapacity) : null;
+    }
+    if (input.primingUnits !== undefined) existing.primingUnits = String(input.primingUnits);
+    if (input.inUseMaxDays !== undefined) existing.inUseMaxDays = input.inUseMaxDays;
+    if (input.openedAt !== undefined) {
+      existing.openedAt = input.openedAt ? new Date(input.openedAt) : null;
+    }
     if (input.isActive !== undefined) existing.isActive = input.isActive;
     if (input.notes !== undefined) existing.notes = input.notes;
 
@@ -78,6 +96,14 @@ export class MedicationTypeOrmRepository implements IMedicationRepository {
       stockCurrent: Number(row.stockCurrent),
       stockMinAlert: Number(row.stockMinAlert),
       unitType: row.unitType,
+      trackingMode: row.trackingMode ?? 'DISCRETE',
+      containerCapacity:
+        row.containerCapacity !== null && row.containerCapacity !== undefined
+          ? Number(row.containerCapacity)
+          : null,
+      primingUnits: Number(row.primingUnits ?? 0),
+      inUseMaxDays: row.inUseMaxDays ?? null,
+      openedAt: row.openedAt ?? null,
       isActive: row.isActive,
       notes: row.notes,
       createdAt: row.createdAt,

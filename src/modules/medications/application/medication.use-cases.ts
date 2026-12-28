@@ -21,9 +21,18 @@ export class MedicationUseCases {
   async listWithStockStatus(): Promise<MedicationWithStockStatus[]> {
     const items = await this.medicationRepo.findAllActiveWithSchedules();
     return items.map(({ medication, schedules }) => {
-      const dailyDoseTotal = schedules
-        .filter((s) => s.isActive)
-        .reduce((acc, s) => acc + s.doseQuantity * (s.daysOfWeek.length / 7), 0);
+      const dailyDoseTotal =
+        medication.trackingMode === 'CONTAINER_ONLY'
+          ? 0
+          : schedules
+              .filter((s) => s.isActive)
+              .reduce((acc, s) => {
+                const perDose =
+                  medication.trackingMode === 'INSULIN_PEN'
+                    ? s.doseQuantity + medication.primingUnits
+                    : s.doseQuantity;
+                return acc + perDose * (s.daysOfWeek.length / 7);
+              }, 0);
 
       const status = calculateStockStatus(
         medication.stockCurrent,

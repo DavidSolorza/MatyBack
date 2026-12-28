@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { MedicationScheduleOrmEntity } from '../../schedules/infrastructure/schedule.orm-entity';
+import { TrackingMode } from '../domain/medication.entity';
 
 @Entity('medications')
 export class MedicationOrmEntity {
@@ -16,7 +17,7 @@ export class MedicationOrmEntity {
   @Column({ type: 'varchar', length: 150 })
   name!: string;
 
-  @Column({ name: 'dosage_text', type: 'varchar', length: 100 })
+  @Column({ name: 'dosage_text', type: 'varchar', length: 100, default: '' })
   dosageText!: string;
 
   @Column({ name: 'stock_current', type: 'numeric', precision: 10, scale: 2, default: 0 })
@@ -27,6 +28,21 @@ export class MedicationOrmEntity {
 
   @Column({ name: 'unit_type', type: 'varchar', length: 40 })
   unitType!: string;
+
+  @Column({ name: 'tracking_mode', type: 'varchar', length: 20, default: 'DISCRETE' })
+  trackingMode!: TrackingMode;
+
+  @Column({ name: 'container_capacity', type: 'numeric', precision: 10, scale: 2, nullable: true })
+  containerCapacity!: string | null;
+
+  @Column({ name: 'priming_units', type: 'numeric', precision: 10, scale: 2, default: 0 })
+  primingUnits!: string;
+
+  @Column({ name: 'in_use_max_days', type: 'integer', nullable: true })
+  inUseMaxDays!: number | null;
+
+  @Column({ name: 'opened_at', type: 'timestamptz', nullable: true })
+  openedAt!: Date | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
