@@ -8,7 +8,9 @@ import * as request from 'supertest';
 import { GlobalHttpExceptionFilter } from '../src/common/filters/http-exception.filter';
 import { ResponseInterceptor } from '../src/common/interceptors/response.interceptor';
 import { APPOINTMENT_REPOSITORY } from '../src/modules/appointments/domain/appointment.repository';
+import { DailyReminderUseCases } from '../src/modules/daily-reminders/application/daily-reminder.use-cases';
 import { DAILY_REMINDER_REPOSITORY } from '../src/modules/daily-reminders/domain/daily-reminder.repository';
+import { DailyReminderController } from '../src/modules/daily-reminders/presentation/daily-reminder.controller';
 import { DocumentUseCases } from '../src/modules/documents/application/document.use-cases';
 import { DOCUMENT_REPOSITORY } from '../src/modules/documents/domain/document.repository';
 import { DocumentController } from '../src/modules/documents/presentation/document.controller';
@@ -37,10 +39,11 @@ describe('MonitoreoMaty API (e2e)', () => {
           load: [() => ({ UPLOADS_DIR: uploadsDir, MAX_PNG_SIZE_BYTES: 1048576 })],
         }),
       ],
-      controllers: [MedicationController, DocumentController, SyncController],
+      controllers: [MedicationController, DocumentController, DailyReminderController, SyncController],
       providers: [
         MedicationUseCases,
         DocumentUseCases,
+        DailyReminderUseCases,
         SyncUseCases,
         {
           provide: MEDICATION_REPOSITORY,
@@ -73,7 +76,38 @@ describe('MonitoreoMaty API (e2e)', () => {
         {
           provide: DAILY_REMINDER_REPOSITORY,
           useValue: {
-            findAllActive: async () => [{ id: UUID_1, title: 'Agenda', message: 'Escribir en tu agenda de vida', timeOfDay: '19:00', isActive: true, createdAt: new Date() }],
+            findAllActive: async (filter?: { date?: string }) => {
+              const items = [
+                {
+                  id: UUID_1,
+                  title: 'Agenda',
+                  message: 'Escribir en tu agenda de vida',
+                  timeOfDay: '19:00',
+                  reminderDate: '2026-12-21',
+                  isActive: true,
+                  createdAt: new Date(),
+                },
+              ];
+              return filter?.date ? items.filter((i) => i.reminderDate === filter.date) : items;
+            },
+            create: async (input: { title: string; message: string; timeOfDay: string; reminderDate?: string | null }) => ({
+              id: UUID_1,
+              title: input.title,
+              message: input.message,
+              timeOfDay: input.timeOfDay,
+              reminderDate: input.reminderDate ?? null,
+              isActive: true,
+              createdAt: new Date(),
+            }),
+            update: async (id: string, input: { reminderDate?: string | null; title?: string }) => ({
+              id,
+              title: input.title ?? 'Agenda',
+              message: 'Escribir en tu agenda de vida',
+              timeOfDay: '19:00',
+              reminderDate: input.reminderDate ?? null,
+              isActive: true,
+              createdAt: new Date(),
+            }),
           },
         },
         {
@@ -143,6 +177,49 @@ describe('MonitoreoMaty API (e2e)', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.schedules).toHaveLength(1);
     expect(res.body.data.dailyReminders).toHaveLength(1);
+    expect(res.body.data.dailyReminders[0].reminderDate).toBe('2026-12-21');
     expect(Array.isArray(res.body.data.todayAppointments)).toBe(true);
+  });
+
+  it('CUIDADORA crea, actualiza y filtra recordatorios con fecha reminderDate', async () => {
+    const createRes = await request(app.getHttpServer())
+      .post('/api/daily-reminders')
+      .set('x-app-role', 'CUIDADORA')
+      .send({
+        title: 'Control de presión',
+        message: 'Tomar presión arterial en la tarde',
+        timeOfDay: '17:30',
+        reminderDate: '2026-12-22',
+      })
+      .expect(201);
+
+    expect(createRes.body.data.reminderDate).toBe('2026-12-22');
+
+    await request(app.getHttpServer())
+      .post('/api/daily-reminders')
+      .set('x-app-role', 'CUIDADORA')
+      .send({
+        title: 'Fecha inválida',
+        message: 'Debe fallar',
+        timeOfDay: '17:30',
+        reminderDate: 'no-es-fecha',
+      })
+      .expect(400);
+
+    const patchRes = await request(app.getHttpServer())
+      .patch(`/api/daily-reminders/${UUID_1}`)
+      .set('x-app-role', 'CUIDADORA')
+      .send({ reminderDate: '2026-12-23' })
+      .expect(200);
+
+    expect(patchRes.body.data.reminderDate).toBe('2026-12-23');
+
+    const filterRes = await request(app.getHttpServer())
+      .get('/api/daily-reminders?date=2026-12-21')
+      .set('x-app-role', 'CUIDADORA')
+      .expect(200);
+
+    expect(filterRes.body.data).toHaveLength(1);
+    expect(filterRes.body.data[0].reminderDate).toBe('2026-12-21');
   });
 });

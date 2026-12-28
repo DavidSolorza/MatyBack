@@ -82,6 +82,7 @@ erDiagram
         varchar title
         text message
         time time_of_day
+        date reminder_date
         boolean is_active
         timestamptz created_at
     }

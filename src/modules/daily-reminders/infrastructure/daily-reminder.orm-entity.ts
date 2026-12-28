@@ -19,6 +19,9 @@ export class DailyReminderOrmEntity {
   @Column({ name: 'time_of_day', type: 'time' })
   timeOfDay!: string;
 
+  @Column({ name: 'reminder_date', type: 'date', nullable: true })
+  reminderDate!: string | null;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 

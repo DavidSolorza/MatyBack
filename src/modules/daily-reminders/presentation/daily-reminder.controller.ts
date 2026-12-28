@@ -6,9 +6,10 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { DailyReminderUseCases } from '../application/daily-reminder.use-cases';
@@ -26,8 +27,15 @@ export class DailyReminderController {
   constructor(private readonly useCases: DailyReminderUseCases) {}
 
   @Get()
-  list() {
-    return this.useCases.list();
+  @ApiQuery({ name: 'date', required: false, example: '2026-12-21' })
+  @ApiQuery({ name: 'from', required: false, example: '2026-12-01' })
+  @ApiQuery({ name: 'to', required: false, example: '2026-12-31' })
+  list(
+    @Query('date') date?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.useCases.list({ date, from, to });
   }
 
   @Post()

@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateDailyReminderDto {
   @ApiProperty({ example: 'Agenda de vida' })
@@ -14,6 +21,15 @@ export class CreateDailyReminderDto {
   @ApiProperty({ example: '19:00' })
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/)
   timeOfDay!: string;
+
+  @ApiPropertyOptional({
+    example: '2026-12-21',
+    nullable: true,
+    description: 'Fecha específica del recordatorio (YYYY-MM-DD). Omitir o enviar null para recordatorio diario recurrente.',
+  })
+  @IsOptional()
+  @IsDateString()
+  reminderDate?: string | null;
 }
 
 export class UpdateDailyReminderDto {
@@ -32,6 +48,15 @@ export class UpdateDailyReminderDto {
   @IsOptional()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/)
   timeOfDay?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-12-22',
+    nullable: true,
+    description: 'Fecha específica del recordatorio (YYYY-MM-DD), o null para dejarlo como recurrente diario.',
+  })
+  @IsOptional()
+  @IsDateString()
+  reminderDate?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()

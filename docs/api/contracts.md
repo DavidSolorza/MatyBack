@@ -46,5 +46,5 @@ Errores:
   - `DELETE /api/documents/:id`: Elimina registro y archivo físico.
 - **Citas, Recordatorios y Notas (`CUIDADORA`)**
   - `GET /api/appointments`, `POST /api/appointments`, `PATCH /api/appointments/:id`
-  - `GET /api/daily-reminders`, `POST /api/daily-reminders`, `PATCH /api/daily-reminders/:id`
+  - `GET /api/daily-reminders?date=...&from=...&to=...`, `POST /api/daily-reminders`, `PATCH /api/daily-reminders/:id` (acepta `reminderDate` opcional `YYYY-MM-DD`)
   - `GET /api/notes`, `POST /api/notes`

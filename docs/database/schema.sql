@@ -85,9 +85,13 @@ CREATE TABLE daily_reminders (
     title VARCHAR(150) NOT NULL,
     message TEXT NOT NULL,
     time_of_day TIME NOT NULL,
+    reminder_date DATE NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX idx_daily_reminders_reminder_date
+    ON daily_reminders(reminder_date);
 
 CREATE TABLE evolution_notes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
